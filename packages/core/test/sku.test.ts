@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { SkuError, buildSku, buildVariantLabel, skuSize, suggestCode } from '../src/sku';
+import { SkuError, buildSku, buildVariantLabel, recategorizeSku, skuSize, suggestCode } from '../src/sku';
+
+describe('recategorizeSku', () => {
+  it('tauscht nur das Kategorie-Kürzel', () => {
+    expect(recategorizeSku('ROS-TIS-0002-BLA', 'TIC')).toBe('ROS-TIC-0002-BLA');
+    expect(recategorizeSku('ROS-ZKB-0012-DBR-3050', 'kis')).toBe('ROS-KIS-0012-DBR-3050');
+  });
+
+  it('gilt auch für Varianten ohne Farbe und Größe', () => {
+    expect(recategorizeSku('ROS-TIS-0002', 'TIC')).toBe('ROS-TIC-0002');
+  });
+
+  it('lehnt ungültige Kürzel und fremde SKUs ab', () => {
+    expect(() => recategorizeSku('ROS-TIS-0002-BLA', 'TI')).toThrow(SkuError);
+    expect(() => recategorizeSku('ABC-TIS-0002', 'TIC')).toThrow(SkuError);
+    expect(() => recategorizeSku('ROS-TIS', 'TIC')).toThrow(SkuError);
+  });
+});
 
 describe('buildSku', () => {
   it('baut die volle SKU', () => {

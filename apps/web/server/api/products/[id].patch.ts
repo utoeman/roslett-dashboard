@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { recategorizeSku } from '@roslett/core';
 import { schema, useDb } from '../../db/client.js';
 import {
   createVariantSchema,
@@ -18,8 +19,9 @@ const bodySchema = updateProductSchema.extend({
 });
 
 /**
- * Updates a product in one transaction. Category, color, size and SKU are
- * fixed; variants are archived via `archivedAt`.
+ * Updates a product in one transaction. Color and size are fixed; a new
+ * category rewrites the category segment of every SKU (G37). Variants are
+ * archived via `archivedAt`.
  */
 export default defineEventHandler(async (event) => {
   const id = readId(event);
@@ -29,13 +31,28 @@ export default defineEventHandler(async (event) => {
   const existing = requireFound(
     await db.query.products.findFirst({
       where: eq(schema.products.id, id),
-      columns: { id: true, number: true },
+      columns: { id: true, number: true, categoryId: true },
       with: { category: { columns: { code: true } } },
     }),
     'Das Produkt',
   );
 
-  const { newVariants, updatedVariants, ...fields } = input;
+  let newCategory: { id: string; code: string } | null = null;
+  if (input.categoryId !== undefined && input.categoryId !== existing.categoryId) {
+    const category = await db.query.categories.findFirst({
+      where: eq(schema.categories.id, input.categoryId),
+      columns: { id: true, code: true, archivedAt: true },
+    });
+    if (category === undefined || category.archivedAt !== null) {
+      throw badRequest('Die Kategorie gibt es nicht oder sie ist archiviert.', {
+        categoryId: 'Kategorie nicht verfügbar.',
+      });
+    }
+    newCategory = { id: category.id, code: category.code };
+  }
+
+  const { newVariants, updatedVariants, categoryId: _categoryId, ...fields } = input;
+  const categoryCode = newCategory?.code ?? existing.category.code;
 
   // Missing fields mean "unchanged", not null.
   const productChanges: Record<string, unknown> = {};
@@ -49,14 +66,29 @@ export default defineEventHandler(async (event) => {
 
   try {
     return await db.transaction(async (tx) => {
+      if (newCategory !== null) productChanges.categoryId = newCategory.id;
       if (Object.keys(productChanges).length > 0) {
         await tx.update(schema.products).set(productChanges).where(eq(schema.products.id, id));
+      }
+
+      // Archived variants too, so every SKU carries the current category code.
+      if (newCategory !== null) {
+        const variants = await tx.query.variants.findMany({
+          where: eq(schema.variants.productId, id),
+          columns: { id: true, sku: true },
+        });
+        for (const variant of variants) {
+          await tx
+            .update(schema.variants)
+            .set({ sku: recategorizeSku(variant.sku, newCategory.code) })
+            .where(eq(schema.variants.id, variant.id));
+        }
       }
 
       if (newVariants && newVariants.length > 0) {
         await tx
           .insert(schema.variants)
-          .values(await buildVariantRows(tx, existing, existing.category.code, newVariants, 'newVariants'));
+          .values(await buildVariantRows(tx, existing, categoryCode, newVariants, 'newVariants'));
       }
 
       for (const variant of updatedVariants ?? []) {

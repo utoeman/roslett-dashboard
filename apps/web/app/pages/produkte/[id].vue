@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type {
+  Category,
   Color,
   List,
   ProductDetail,
@@ -32,6 +33,7 @@ const fieldErrors = ref<Record<string, string>>({});
 const editing = ref(false);
 const form = reactive({
   name: '',
+  categoryId: '',
   description: '',
   basePriceGross: '',
   vatCategory: 'standard' as 'standard' | 'reduced',
@@ -46,9 +48,20 @@ const vatOptions = [
 ];
 const vatLabel = (category: string) => (category === 'reduced' ? 'Ermäßigt' : 'Normal');
 
+// Changing the category also rewrites the category code in every SKU (G37).
+const { data: categories } = await useFetch<List<Category>>('/api/categories');
+const categoryOptions = computed(() =>
+  (categories.value?.items ?? [])
+    .filter((c) => c.archivedAt === null || c.id === data.value?.category.id)
+    .map((c) => ({ label: `${c.code} · ${c.name}`, value: c.id })),
+);
+const categoryChanged = computed(() => data.value !== undefined && data.value !== null && form.categoryId !== data.value.category.id);
+const newCategoryCode = computed(() => categories.value?.items.find((c) => c.id === form.categoryId)?.code ?? '');
+
 watchEffect(() => {
   if (data.value) {
     form.name = data.value.name;
+    form.categoryId = data.value.category.id;
     form.description = data.value.description ?? '';
     form.basePriceGross = toInput(data.value.basePriceGross);
     form.vatCategory = data.value.vatCategory;
@@ -64,6 +77,7 @@ useUnsavedChanges(
     data.value !== undefined &&
     data.value !== null &&
     (form.name !== data.value.name ||
+      form.categoryId !== data.value.category.id ||
       form.description !== (data.value.description ?? '') ||
       form.basePriceGross !== toInput(data.value.basePriceGross) ||
       form.vatCategory !== data.value.vatCategory ||
@@ -80,6 +94,7 @@ async function saveProduct() {
       method: 'PATCH',
       body: {
         name: form.name,
+        ...(categoryChanged.value ? { categoryId: form.categoryId } : {}),
         description: form.description || null,
         basePriceGross: form.basePriceGross || null,
         vatCategory: form.vatCategory,
@@ -563,6 +578,17 @@ async function pushShopify() {
           <form v-if="editing" class="space-y-3" @submit.prevent="saveProduct">
             <UFormField label="Name" required :error="fieldErrors.name">
               <UInput v-model="form.name" class="w-full" />
+            </UFormField>
+            <UFormField
+              label="Kategorie"
+              :error="fieldErrors.categoryId"
+              :help="
+                categoryChanged
+                  ? `Alle SKUs bekommen das Kürzel ${newCategoryCode} (z. B. ROS-${newCategoryCode}-${String(data.number).padStart(4, '0')}-…). Gedruckte Etiketten bitte erneuern; Shopify übernimmt die SKU beim nächsten Übertragen.`
+                  : 'Bestimmt das Kürzel in der SKU.'
+              "
+            >
+              <USelectMenu v-model="form.categoryId" :items="categoryOptions" value-key="value" class="w-full" />
             </UFormField>
             <div class="grid gap-3 sm:grid-cols-2">
               <UFormField label="Preis brutto" :error="fieldErrors.basePriceGross" help="Zum Beispiel 39,90">

@@ -2,6 +2,13 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.23.0 (2026-12-09)
+
+### Neu
+
+- change product category (#75)
+- push all products to Shopify (#74)
+
 ## v0.22.0 (2026-11-22)
 
 ### Neu

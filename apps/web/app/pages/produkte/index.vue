@@ -334,7 +334,7 @@ function stockOf(product: Product) {
             label="Kategorie"
             required
             :error="fieldErrors.categoryId"
-            help="Bestimmt das Kürzel in der SKU und lässt sich später nicht ändern."
+            help="Bestimmt das Kürzel in der SKU. Lässt sich später ändern; die SKUs ändern sich dann mit."
           >
             <USelectMenu
               v-model="form.categoryId"

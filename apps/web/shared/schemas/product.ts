@@ -86,6 +86,8 @@ export const createProductSchema = z.object({
 /** The category is part of the SKU and cannot change. */
 export const updateProductSchema = z.object({
   name: requiredText('Name').optional(),
+  /** A new category also changes the category segment of every SKU (G37). */
+  categoryId: uuidSchema.optional(),
   description: optionalText(),
   basePriceGross: moneySchema('Basispreis').nullable().optional(),
   vatCategory: vatCategorySchema.optional(),

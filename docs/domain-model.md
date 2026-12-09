@@ -71,7 +71,7 @@ Start: SAN Sand, OLI Olive, NAT Natur, TER Terrakotta, STR Streifen, FEI Feige.
 | number | int, eindeutig | laufende Produktnummer, in der SKU 4-stellig (`0012`) |
 | name | text | |
 | description | text | optional |
-| category_id | → categories | nach Anlage der ersten Variante nicht mehr änderbar (SKU) |
+| category_id | → categories | änderbar; ändert das Kategorie-Kürzel aller SKUs des Produkts mit (G37) |
 | base_price_gross | Geld | Basis-VK brutto für alle Varianten und Kanäle |
 | vat_category | enum `standard`, `reduced` | |
 | care_notes, safety_notes | text, optional | Pflege- und Sicherheitshinweise für die Verpackung, nur Deutsch (C8) |

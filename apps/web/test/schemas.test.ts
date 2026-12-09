@@ -354,8 +354,12 @@ describe('createProductSchema', () => {
     expect(e.variants?.[1]?.minimumStock).toBe(0);
   });
 
-  it('kann Kategorie und Farbe/Größe beim Ändern nicht setzen', () => {
-    expect('categoryId' in updateProductSchema.parse({ categoryId })).toBe(false);
+  it('nimmt beim Ändern eine neue Kategorie an (G37)', () => {
+    expect(updateProductSchema.parse({ categoryId }).categoryId).toBe(categoryId);
+    expect(() => updateProductSchema.parse({ categoryId: 'keine-kennung' })).toThrow();
+  });
+
+  it('kann Farbe/Größe beim Ändern nicht setzen', () => {
     const v = updateVariantSchema.parse({ id: categoryId, size: 'XL', colorId: categoryId });
     expect('size' in v || 'colorId' in v).toBe(false);
   });

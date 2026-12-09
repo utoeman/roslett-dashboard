@@ -1,6 +1,7 @@
 /**
  * SKU scheme `ROS-{CAT}-{NNNN}-{COLOR}-{SIZE}`, e.g. `ROS-KIS-0012-SAN-4545`.
- * Missing color or size segments are omitted. SKUs never change once created.
+ * Missing color or size segments are omitted. Only a new category changes an
+ * existing SKU, and only its category segment (G37).
  */
 
 export class SkuError extends Error {
@@ -51,6 +52,16 @@ export function buildSku(parts: {
   if (colorCode) segments.push(code(colorCode, 'Farb-Kürzel'));
   const sizeSegment = skuSize(size);
   if (sizeSegment) segments.push(sizeSegment);
+  return segments.join('-');
+}
+
+/** Same SKU with another category code: `ROS-TIS-0002-BLA` → `ROS-TIC-0002-BLA`. */
+export function recategorizeSku(sku: string, categoryCode: string): string {
+  const segments = sku.split('-');
+  if (segments.length < 3 || segments[0] !== 'ROS') {
+    throw new SkuError(`Keine Roslett-SKU: "${sku}"`);
+  }
+  segments[1] = code(categoryCode, 'Kategorie-Kürzel');
   return segments.join('-');
 }
 

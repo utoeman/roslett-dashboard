@@ -10,7 +10,7 @@ on:
       bump:
         description: 'Art des Releases (patch = nur Fehlerbehebungen, minor = neue Funktionen, major = geändertes Verhalten)'
         type: choice
-        options: [patch, minor, major]
+        options: [major, minor, patch]
         default: minor
 
 concurrency:

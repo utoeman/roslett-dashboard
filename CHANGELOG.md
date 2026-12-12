@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.23.1 (2026-12-12)
+
+### Fehlerbehebungen
+
+- preview matches variants by Shopify ID (#76)
+
 ## v0.23.0 (2026-12-09)
 
 ### Neu

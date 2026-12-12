@@ -255,7 +255,7 @@ async function confirmDeleteProduct() {
   try {
     await $fetch(`/api/products/${id.value}`, { method: 'DELETE' });
     deleteProductOpen.value = false;
-    await navigateTo('/produkte');
+    await navigateTo('/products');
   } catch (err) {
     deleteProductMessage.value = readError(err).message;
   } finally {
@@ -481,7 +481,7 @@ async function pushShopify() {
         title="Produkt nicht gefunden"
         description="Das angeforderte Produkt existiert nicht oder wurde entfernt."
       />
-      <UButton to="/produkte" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">
+      <UButton to="/products" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">
         Zurück zur Liste
       </UButton>
     </div>
@@ -491,10 +491,10 @@ async function pushShopify() {
     </div>
 
     <div v-else-if="data">
-      <SeitenKopf :titel="data.name" :hinweis="`${data.category.name} · Nr. ${data.number}`">
-        <template #aktionen>
+      <PageHeader :title="data.name" :subtitle="`${data.category.name} · Nr. ${data.number}`">
+        <template #actions>
           <UButton
-            to="/produkte"
+            to="/products"
             variant="ghost"
             color="neutral"
             size="sm"
@@ -543,7 +543,7 @@ async function pushShopify() {
             </UButton>
           </template>
         </template>
-      </SeitenKopf>
+      </PageHeader>
 
       <div class="space-y-6 px-6 py-4">
         <UAlert
@@ -592,13 +592,13 @@ async function pushShopify() {
             </UFormField>
             <div class="grid gap-3 sm:grid-cols-2">
               <UFormField label="Preis brutto" :error="fieldErrors.basePriceGross" help="Zum Beispiel 39,90">
-                <BetragFeld v-model="form.basePriceGross" class="w-full" />
+                <MoneyField v-model="form.basePriceGross" class="w-full" />
               </UFormField>
               <UFormField label="MwSt" :error="fieldErrors.vatCategory">
                 <USelectMenu v-model="form.vatCategory" :items="vatOptions" value-key="value" class="w-full" />
               </UFormField>
             </div>
-            <MargeVorschau
+            <MarginPreview
               :price="form.basePriceGross"
               :vat-rate="data.vatRates[form.vatCategory]"
               :costs="baseCosts"
@@ -896,7 +896,7 @@ async function pushShopify() {
           >
             Keine Kostenpositionen hinterlegt.
             <NuxtLink
-              to="/einstellungen/kostenpositionen"
+              to="/settings/cost-items"
               class="text-ros-600 underline underline-offset-2 dark:text-ros-400"
             >
               Jetzt anlegen
@@ -1012,9 +1012,9 @@ async function pushShopify() {
                 :error="fieldErrors.priceGross"
                 help="Nur bei Abweichung vom Produktpreis. Zum Beispiel 44,90"
               >
-                <BetragFeld v-model="variantForm.priceGross" class="w-full" placeholder="wie Produkt" />
+                <MoneyField v-model="variantForm.priceGross" class="w-full" placeholder="wie Produkt" />
               </UFormField>
-              <MargeVorschau
+              <MarginPreview
                 v-if="data"
                 :price="variantForm.priceGross"
                 :fallback-cents="data.basePriceGross"

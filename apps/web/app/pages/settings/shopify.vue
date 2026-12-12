@@ -191,9 +191,9 @@ async function link() {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Shopify"
-      hinweis="Verbindung zum Shop: Varianten über die SKU zuordnen, Bestellungen abrufen, Preise und Bestandsänderungen übertragen. Geschrieben wird nur nach Klick."
+    <PageHeader
+      title="Shopify"
+      subtitle="Verbindung zum Shop: Varianten über die SKU zuordnen, Bestellungen abrufen, Preise und Bestandsänderungen übertragen. Geschrieben wird nur nach Klick."
     />
 
     <div class="space-y-4 px-6 py-4">
@@ -383,7 +383,7 @@ async function link() {
               (stockResult.unlinked.length > 0 ? ` – übersprungen, nicht verknüpft: ${stockResult.unlinked.join(', ')}` : '')
             "
           />
-          <ShopifyHinweise v-if="stockChanges" :unlinked="stockChanges.unlinked" :lines="stockChanges.lines" />
+          <ShopifyNotices v-if="stockChanges" :unlinked="stockChanges.unlinked" :lines="stockChanges.lines" />
           <table v-if="stockChanges && stockChanges.lines.length > 0" class="ros-tabelle w-full text-sm">
             <thead class="text-left text-xs font-medium uppercase tracking-wide text-leinen-500">
               <tr>

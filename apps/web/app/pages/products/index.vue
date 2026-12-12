@@ -68,7 +68,7 @@ async function create() {
       },
     });
     dialogOpen.value = false;
-    await navigateTo(`/produkte/${created.id}`);
+    await navigateTo(`/products/${created.id}`);
   } catch (err) {
     const { message: text, fields } = readError(err);
     message.value = text;
@@ -97,7 +97,7 @@ function openRow(id: string, event: MouseEvent) {
   const target = event.target as HTMLElement | null;
   if (target?.closest('a, button, input, label')) return;
   if ((window.getSelection()?.toString() ?? '') !== '') return;
-  navigateTo(`/produkte/${id}`);
+  navigateTo(`/products/${id}`);
 }
 
 /** Prices are set after the first receipt (G31); until then a variant has no price. */
@@ -131,9 +131,9 @@ function stockOf(product: Product) {
 
 <template>
   <div>
-    <SeitenKopf titel="Produkte" :hinweis="listHint">
-      <template #aktionen>
-        <AlleUebertragen />
+    <PageHeader title="Produkte" :subtitle="listHint">
+      <template #actions>
+        <PushAllToShopify />
         <UButton
           icon="i-lucide-plus"
           size="sm"
@@ -143,7 +143,7 @@ function stockOf(product: Product) {
           Produkt anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -232,7 +232,7 @@ function stockOf(product: Product) {
             >
               <td class="px-4">
                 <NuxtLink
-                  :to="`/produkte/${product.id}`"
+                  :to="`/products/${product.id}`"
                   class="font-medium transition-colors group-hover:text-ros-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ros-500 dark:group-hover:text-ros-400"
                 >
                   {{ product.name }}

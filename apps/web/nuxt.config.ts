@@ -16,6 +16,24 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // Pages moved to English paths; old bookmarks keep working.
+  routeRules: {
+    '/produkte': { redirect: { to: '/products', statusCode: 301 } },
+    '/produkte/**': { redirect: { to: '/products/**', statusCode: 301 } },
+    '/verkaeufe': { redirect: { to: '/sales', statusCode: 301 } },
+    '/verkaeufe/**': { redirect: { to: '/sales/**', statusCode: 301 } },
+    '/wareneingang': { redirect: { to: '/goods-receipts', statusCode: 301 } },
+    '/wareneingang/**': { redirect: { to: '/goods-receipts/**', statusCode: 301 } },
+    '/einstellungen/farben': { redirect: { to: '/settings/colors', statusCode: 301 } },
+    '/einstellungen/hersteller': { redirect: { to: '/settings/manufacturer', statusCode: 301 } },
+    '/einstellungen/kanaele': { redirect: { to: '/settings/channels', statusCode: 301 } },
+    '/einstellungen/kategorien': { redirect: { to: '/settings/categories', statusCode: 301 } },
+    '/einstellungen/kostenpositionen': { redirect: { to: '/settings/cost-items', statusCode: 301 } },
+    '/einstellungen/lieferanten': { redirect: { to: '/settings/suppliers', statusCode: 301 } },
+    '/einstellungen/mwst': { redirect: { to: '/settings/vat-rates', statusCode: 301 } },
+    '/einstellungen/shopify': { redirect: { to: '/settings/shopify', statusCode: 301 } },
+  },
+
   typescript: {
     strict: true,
     typeCheck: false,

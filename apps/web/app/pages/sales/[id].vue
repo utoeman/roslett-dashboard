@@ -183,24 +183,24 @@ const breakdown = computed(() => {
   <div>
     <div v-if="error" class="p-6">
       <UAlert color="error" variant="subtle" class="rounded-[12px]" title="Verkauf nicht gefunden" />
-      <UButton to="/verkaeufe" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">Zur Liste</UButton>
+      <UButton to="/sales" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">Zur Liste</UButton>
     </div>
 
     <div v-else-if="pending && !data" class="p-6 text-sm text-leinen-500">Wird geladen …</div>
 
     <div v-else-if="data">
-      <SeitenKopf
-        :titel="`${data.channel?.name ?? 'Unbekannter Kanal'} ${data.externalOrderNumber}`"
-        :hinweis="`Bestellt am ${formatDate(data.orderedAt)} · Lieferland ${data.deliveryCountry}`"
+      <PageHeader
+        :title="`${data.channel?.name ?? 'Unbekannter Kanal'} ${data.externalOrderNumber}`"
+        :subtitle="`Bestellt am ${formatDate(data.orderedAt)} · Lieferland ${data.deliveryCountry}`"
       >
-        <template #aktionen>
+        <template #actions>
           <UBadge :color="statusLabels[data.status].color" variant="subtle" class="rounded-[8px]">
             {{ statusLabels[data.status].label }}
           </UBadge>
           <UBadge v-if="data.returnState !== 'none'" color="info" variant="subtle" class="rounded-[8px]">
             {{ data.returnState === 'full' ? 'Retoure' : 'Teilretoure' }}
           </UBadge>
-          <UButton to="/verkaeufe" variant="ghost" color="neutral" size="sm" icon="i-lucide-arrow-left" class="rounded-[8px]">
+          <UButton to="/sales" variant="ghost" color="neutral" size="sm" icon="i-lucide-arrow-left" class="rounded-[8px]">
             Alle
           </UButton>
           <UButton v-if="canCancel" variant="outline" color="error" size="sm" icon="i-lucide-ban" class="rounded-[8px]" @click="openCancel">
@@ -231,7 +231,7 @@ const breakdown = computed(() => {
             Wieder auf offen
           </UButton>
         </template>
-      </SeitenKopf>
+      </PageHeader>
 
       <div class="grid gap-6 px-6 py-4 lg:grid-cols-3">
         <div class="min-w-0 space-y-4 lg:col-span-2">
@@ -279,7 +279,7 @@ const breakdown = computed(() => {
               <tbody class="divide-y divide-leinen-200/60">
                 <tr v-for="item in data.items" :key="item.id">
                   <td class="whitespace-normal px-4">
-                    <NuxtLink :to="`/produkte/${item.variant.productId}`" class="font-medium hover:text-ros-600">
+                    <NuxtLink :to="`/products/${item.variant.productId}`" class="font-medium hover:text-ros-600">
                       {{ item.variant.productName }} {{ item.variant.label }}
                     </NuxtLink>
                     <span class="block whitespace-nowrap font-mono text-xs text-leinen-500">{{ item.variant.sku }}</span>
@@ -432,7 +432,7 @@ const breakdown = computed(() => {
                 :error="fieldErrors.amountGross"
                 :help="refund.kind === 'goodwill' ? 'wird nach Warenwert auf die Positionen verteilt' : 'vorbelegt mit dem bezahlten Betrag (VK abzüglich Rabattanteil)'"
               >
-                <BetragFeld v-model="refund.amountGross" class="w-full" />
+                <MoneyField v-model="refund.amountGross" class="w-full" />
               </UFormField>
               <UFormField label="Datum" required :error="fieldErrors.refundedAt">
                 <UInput v-model="refund.refundedAt" type="date" class="w-full" />

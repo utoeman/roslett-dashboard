@@ -202,11 +202,11 @@ const signed = (quantity: number) => (quantity > 0 ? `+${quantity}` : String(qua
 
 <template>
   <div>
-    <SeitenKopf titel="Bestandsjournal" hinweis="Jede Bestandsänderung als Buchung; korrigiert wird per Storno.">
-      <template #aktionen>
+    <PageHeader title="Bestandsjournal" subtitle="Jede Bestandsänderung als Buchung; korrigiert wird per Storno.">
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openEntry">Buchung erfassen</UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
@@ -318,7 +318,7 @@ const signed = (quantity: number) => (quantity > 0 ? `+${quantity}` : String(qua
                 <span v-else-if="item.kind === 'reversal'" class="text-xs text-leinen-400">Gegenbuchung</span>
                 <UButton
                   v-else-if="item.saleId"
-                  :to="`/verkaeufe/${item.saleId}`"
+                  :to="`/sales/${item.saleId}`"
                   size="xs"
                   variant="ghost"
                   color="neutral"

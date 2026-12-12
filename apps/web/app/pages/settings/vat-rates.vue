@@ -80,16 +80,16 @@ async function save() {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="MwSt-Sätze"
-      hinweis="Je Lieferland und Kategorie. Bei einer Gesetzesänderung einen neuen Satz mit späterem Datum anlegen."
+    <PageHeader
+      title="MwSt-Sätze"
+      subtitle="Je Lieferland und Kategorie. Bei einer Gesetzesänderung einen neuen Satz mit späterem Datum anlegen."
     >
-      <template #aktionen>
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openDialog()">
           Satz anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <UAlert

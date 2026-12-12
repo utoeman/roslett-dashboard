@@ -56,7 +56,7 @@ const statusLabels: Record<SaleStatus, { label: string; color: 'neutral' | 'succ
 function openRow(id: string, event: MouseEvent) {
   if ((event.target as HTMLElement | null)?.closest('a, button')) return;
   if ((window.getSelection()?.toString() ?? '') !== '') return;
-  navigateTo(`/verkaeufe/${id}`);
+  navigateTo(`/sales/${id}`);
 }
 
 // --- Manual entry -------------------------------------------------------------
@@ -175,7 +175,7 @@ async function create() {
     });
     dialogOpen.value = false;
     await refresh();
-    await navigateTo(`/verkaeufe/${created.id}`);
+    await navigateTo(`/sales/${created.id}`);
   } catch (err) {
     const { message: text, fields } = readError(err);
     message.value = text;
@@ -188,13 +188,13 @@ async function create() {
 
 <template>
   <div>
-    <SeitenKopf titel="Verkäufe" hinweis="Bestellungen aller Kanäle mit Wareneinsatz nach FIFO und Marge je Bestellung.">
-      <template #aktionen>
+    <PageHeader title="Verkäufe" subtitle="Bestellungen aller Kanäle mit Wareneinsatz nach FIFO und Marge je Bestellung.">
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" :disabled="!activeChannels.length" @click="openDialog">
           Bestellung erfassen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -271,7 +271,7 @@ async function create() {
                 <td class="px-4 text-leinen-500">{{ formatDate(item.orderedAt) }}</td>
                 <td class="px-4">{{ item.channelName ?? '–' }}</td>
                 <td class="px-4">
-                  <NuxtLink :to="`/verkaeufe/${item.id}`" class="font-mono font-medium group-hover:text-ros-600">
+                  <NuxtLink :to="`/sales/${item.id}`" class="font-mono font-medium group-hover:text-ros-600">
                     {{ item.externalOrderNumber }}
                   </NuxtLink>
                 </td>
@@ -360,7 +360,7 @@ async function create() {
                 @update:model-value="pickVariant(row, $event)"
               />
               <UInput v-model.number="row.quantity" type="number" min="1" class="w-full" :aria-label="`Position ${index + 1}: Menge`" />
-              <BetragFeld v-model="row.unitPriceGross" class="w-full" :aria-label="`Position ${index + 1}: VK brutto`" />
+              <MoneyField v-model="row.unitPriceGross" class="w-full" :aria-label="`Position ${index + 1}: VK brutto`" />
               <UButton
                 variant="ghost"
                 color="neutral"
@@ -379,13 +379,13 @@ async function create() {
               <USelectMenu v-model="form.deliveryCountry" :items="countryOptions" class="w-full" />
             </UFormField>
             <UFormField label="Rabatt brutto" :error="fieldErrors.discountGross">
-              <BetragFeld v-model="form.discountGross" class="w-full" />
+              <MoneyField v-model="form.discountGross" class="w-full" />
             </UFormField>
             <UFormField label="Versanderlös" :error="fieldErrors.shippingRevenueGross" :help="`leer = ${formatMoney(shippingDefault)}`">
-              <BetragFeld v-model="form.shippingRevenueGross" class="w-full" :placeholder="toInput(shippingDefault)" />
+              <MoneyField v-model="form.shippingRevenueGross" class="w-full" :placeholder="toInput(shippingDefault)" />
             </UFormField>
             <UFormField label="Porto" :error="fieldErrors.postageCost" :help="`leer = ${formatMoney(selectedChannel?.defaultPostage)}`">
-              <BetragFeld v-model="form.postageCost" class="w-full" :placeholder="toInput(selectedChannel?.defaultPostage)" />
+              <MoneyField v-model="form.postageCost" class="w-full" :placeholder="toInput(selectedChannel?.defaultPostage)" />
             </UFormField>
           </div>
 

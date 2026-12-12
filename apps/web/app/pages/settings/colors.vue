@@ -122,13 +122,13 @@ async function confirmDelete() {
 
 <template>
   <div>
-    <SeitenKopf titel="Farben" hinweis="Kürzel für die SKU, z. B. SAN. Ein verwendetes Kürzel ist fest.">
-      <template #aktionen>
+    <PageHeader title="Farben" subtitle="Kürzel für die SKU, z. B. SAN. Ein verwendetes Kürzel ist fest.">
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openDialog()">
           Farbe anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <div class="mb-4">

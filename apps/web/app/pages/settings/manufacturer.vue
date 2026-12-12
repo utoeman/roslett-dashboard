@@ -42,9 +42,9 @@ async function save() {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Hersteller"
-      hinweis="Angaben nach GPSR für Etikett und Shop. Roslett tritt mit eigener Marke als Herstellerin auf."
+    <PageHeader
+      title="Hersteller"
+      subtitle="Angaben nach GPSR für Etikett und Shop. Roslett tritt mit eigener Marke als Herstellerin auf."
     />
 
     <div class="px-6 py-4">

@@ -6,18 +6,18 @@ const { logout } = useLogout();
 
 const links = [
   { name: 'Übersicht', path: '/' },
-  { name: 'Produkte', path: '/produkte' },
-  { name: 'Wareneingang', path: '/wareneingang' },
-  { name: 'Verkäufe', path: '/verkaeufe' },
+  { name: 'Produkte', path: '/products' },
+  { name: 'Wareneingang', path: '/goods-receipts' },
+  { name: 'Verkäufe', path: '/sales' },
   { name: 'Bestandsjournal', path: '/journal' },
-  { name: 'Kanäle', path: '/einstellungen/kanaele' },
-  { name: 'Lieferanten', path: '/einstellungen/lieferanten' },
-  { name: 'Kostenpositionen', path: '/einstellungen/kostenpositionen' },
-  { name: 'Kategorien', path: '/einstellungen/kategorien' },
-  { name: 'Farben', path: '/einstellungen/farben' },
-  { name: 'MwSt-Sätze', path: '/einstellungen/mwst' },
-  { name: 'Hersteller', path: '/einstellungen/hersteller' },
-  { name: 'Shopify', path: '/einstellungen/shopify' },
+  { name: 'Kanäle', path: '/settings/channels' },
+  { name: 'Lieferanten', path: '/settings/suppliers' },
+  { name: 'Kostenpositionen', path: '/settings/cost-items' },
+  { name: 'Kategorien', path: '/settings/categories' },
+  { name: 'Farben', path: '/settings/colors' },
+  { name: 'MwSt-Sätze', path: '/settings/vat-rates' },
+  { name: 'Hersteller', path: '/settings/manufacturer' },
+  { name: 'Shopify', path: '/settings/shopify' },
 ];
 
 // Close on navigation so the list does not cover the content.

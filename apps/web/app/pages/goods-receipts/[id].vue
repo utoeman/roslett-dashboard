@@ -100,7 +100,7 @@ async function confirmDelete() {
     await $fetch(api(), { method: 'DELETE', body: isDraft.value ? undefined : { confirm: deleteConfirm.value } });
     deleteOpen.value = false;
     allowLeave();
-    await navigateTo('/wareneingang');
+    await navigateTo('/goods-receipts');
   } catch (err) {
     deleteMessage.value = readError(err).message;
     // The attempt may have changed what Shopify still gets back.
@@ -365,7 +365,7 @@ const positionBadge = (p: ReceiptPosition) =>
   <div>
     <div v-if="error" class="p-6">
       <UAlert color="error" variant="subtle" class="rounded-[12px]" title="Wareneingang nicht gefunden" />
-      <UButton to="/wareneingang" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">
+      <UButton to="/goods-receipts" variant="ghost" class="mt-4 rounded-[8px]" icon="i-lucide-arrow-left">
         Zur Liste
       </UButton>
     </div>
@@ -373,10 +373,10 @@ const positionBadge = (p: ReceiptPosition) =>
     <div v-else-if="pending && !data" class="p-6 text-sm text-leinen-500">Wird geladen …</div>
 
     <div v-else-if="data">
-      <SeitenKopf :titel="data.number" :hinweis="`${data.supplier.name} · Rechnung vom ${formatDate(data.invoiceDate)}`">
-        <template #aktionen>
+      <PageHeader :title="data.number" :subtitle="`${data.supplier.name} · Rechnung vom ${formatDate(data.invoiceDate)}`">
+        <template #actions>
           <UBadge :color="stateBadge.color" variant="subtle" class="rounded-[8px]">{{ stateBadge.label }}</UBadge>
-          <UButton to="/wareneingang" variant="ghost" color="neutral" size="sm" icon="i-lucide-arrow-left" class="rounded-[8px]">
+          <UButton to="/goods-receipts" variant="ghost" color="neutral" size="sm" icon="i-lucide-arrow-left" class="rounded-[8px]">
             Alle
           </UButton>
           <UButton
@@ -405,7 +405,7 @@ const positionBadge = (p: ReceiptPosition) =>
             Nach Shopify übertragen
           </UButton>
         </template>
-      </SeitenKopf>
+      </PageHeader>
 
       <div class="grid gap-6 px-6 py-4 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
@@ -444,7 +444,7 @@ const positionBadge = (p: ReceiptPosition) =>
                   <UInput v-model="header.invoiceDate" type="date" class="w-full" />
                 </UFormField>
                 <UFormField label="Währung" :error="fieldErrors.currency">
-                  <WaehrungAuswahl v-model="header.currency" />
+                  <CurrencySelect v-model="header.currency" />
                 </UFormField>
               </div>
               <UCheckbox v-model="header.manualRate" label="Kurs von Hand statt EZB-Referenzkurs" />
@@ -551,7 +551,7 @@ const positionBadge = (p: ReceiptPosition) =>
                       />
                     </td>
                     <td class="px-4 py-2">
-                      <BetragFeld
+                      <MoneyField
                         v-model="row.unitPrice"
                         class="w-full"
                         :aria-label="`${priceLabel} Position ${index + 1}`"
@@ -624,7 +624,7 @@ const positionBadge = (p: ReceiptPosition) =>
               <tbody class="divide-y divide-leinen-200/60">
                 <tr v-for="p in data.positions" :key="p.id">
                   <td class="px-4">
-                    <NuxtLink :to="`/produkte/${p.variant.productId}`" class="hover:text-ros-600">
+                    <NuxtLink :to="`/products/${p.variant.productId}`" class="hover:text-ros-600">
                       {{ p.variant.productName }} {{ p.variant.label }}
                     </NuxtLink>
                     <div class="font-mono text-xs text-leinen-500">{{ p.variant.sku }}</div>
@@ -671,7 +671,7 @@ const positionBadge = (p: ReceiptPosition) =>
                 <USelectMenu v-model="costForm.kind" :items="kindOptions" value-key="value" class="w-full" />
               </UFormField>
               <UFormField label="Betrag EUR" :error="fieldErrors.amount" class="sm:col-span-1">
-                <BetragFeld v-model="costForm.amount" class="w-full" />
+                <MoneyField v-model="costForm.amount" class="w-full" />
               </UFormField>
               <UFormField label="Verteilung" class="sm:col-span-2">
                 <USelectMenu v-model="costForm.distributionMethod" :items="methodOptions" value-key="value" class="w-full" />
@@ -691,7 +691,7 @@ const positionBadge = (p: ReceiptPosition) =>
           </section>
 
           <!-- Prices once the landed cost is known (G31) -->
-          <PreiseFestlegen v-if="!isDraft && data.positions.length > 0" :positions="data.positions" @shopify="openShopify" />
+          <SetPrices v-if="!isDraft && data.positions.length > 0" :positions="data.positions" @shopify="openShopify" />
         </div>
 
         <!-- Summary -->
@@ -788,7 +788,7 @@ const positionBadge = (p: ReceiptPosition) =>
             />
 
             <template v-if="shopifyPreview">
-              <ShopifyHinweise :unlinked="shopifyPreview.unlinked" :lines="shopifyPreview.lines" />
+              <ShopifyNotices :unlinked="shopifyPreview.unlinked" :lines="shopifyPreview.lines" />
               <p v-if="shopifyPreview.lines.length === 0 && shopifyPreview.unlinked.length === 0" class="text-sm text-leinen-500">
                 Alle gebuchten Zugänge dieses Belegs sind schon in Shopify.
               </p>

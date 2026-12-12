@@ -223,13 +223,26 @@ function flatten(input: ProductSetInput): Map<string, string | null> {
 
 /** What a push would change; `current` is Shopify's state in the same shape, null for a new product. */
 export function diffProductSet(desired: ProductSetInput, current: ProductSetInput | null): ProductDiff {
+  // Variants are matched by their Shopify ID first: a new category changes the SKU, not the variant (G37).
+  const desiredSkuById = new Map(desired.variants.flatMap((v) => (v.id ? [[v.id, v.sku] as const] : [])));
+  const renamed: { from: string; to: string }[] = [];
+  const aligned = current && {
+    ...current,
+    variants: current.variants.map((v) => {
+      const sku = v.id ? desiredSkuById.get(v.id) : undefined;
+      if (sku === undefined || sku === v.sku) return v;
+      renamed.push({ from: v.sku, to: sku });
+      return { ...v, sku };
+    }),
+  };
+
   const want = flatten(desired);
-  const have = current ? flatten(current) : new Map<string, string | null>();
-  const changes: ProductDiff['changes'] = [];
+  const have = aligned ? flatten(aligned) : new Map<string, string | null>();
+  const changes: ProductDiff['changes'] = renamed.map(({ from, to }) => ({ field: `${to} · SKU`, from, to }));
   for (const [field, to] of want) {
     const from = have.get(field) ?? null;
     if (from !== to && !(from === null && to === '')) changes.push({ field, from, to });
   }
   const skus = new Set(desired.variants.map((v) => v.sku));
-  return { changes, removedVariants: (current?.variants ?? []).map((v) => v.sku).filter((sku) => !skus.has(sku)) };
+  return { changes, removedVariants: (aligned?.variants ?? []).map((v) => v.sku).filter((sku) => !skus.has(sku)) };
 }

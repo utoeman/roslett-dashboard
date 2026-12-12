@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.24.0 (2026-12-12)
+
+### Technik
+
+- English file, component and route names (#77)
+
 ## v0.23.1 (2026-12-12)
 
 ### Fehlerbehebungen

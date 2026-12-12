@@ -147,13 +147,13 @@ async function saveAndPush() {
 
     <p v-if="channels.length === 0" class="mx-4 mb-3 rounded-[8px] bg-leinen-50 px-3 py-2 text-xs text-leinen-600">
       Kein aktiver Kanal: Vorschlag und Marge gelten vor Gebühren. Kanäle legen Sie unter
-      <NuxtLink to="/einstellungen/kanaele" class="underline">Einstellungen › Kanäle</NuxtLink> an.
+      <NuxtLink to="/settings/channels" class="underline">Einstellungen › Kanäle</NuxtLink> an.
     </p>
 
     <div class="divide-y divide-leinen-200/70 border-t border-leinen-200/70">
       <div v-for="row in rows" :key="row.product.id" class="grid gap-3 px-4 py-3 sm:grid-cols-2">
         <div class="min-w-0 space-y-1 text-sm">
-          <NuxtLink :to="`/produkte/${row.product.id}`" class="font-medium hover:underline">{{ row.product.name }}</NuxtLink>
+          <NuxtLink :to="`/products/${row.product.id}`" class="font-medium hover:underline">{{ row.product.name }}</NuxtLink>
           <p class="text-xs text-leinen-500">{{ row.quantity }} Stück · {{ row.labels }}</p>
           <p class="text-xs">
             Einstand <span class="font-mono">{{ range(row.landed) }}</span>
@@ -177,9 +177,9 @@ async function saveAndPush() {
         </div>
         <div class="space-y-2">
           <UFormField label="Preis brutto" :error="errors[row.product.id]">
-            <BetragFeld v-model="prices[row.product.id]" class="w-full" />
+            <MoneyField v-model="prices[row.product.id]" class="w-full" />
           </UFormField>
-          <MargeVorschau
+          <MarginPreview
             :price="prices[row.product.id] ?? ''"
             :vat-rate="row.vatRate"
             :costs="row.costs"

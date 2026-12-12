@@ -5,9 +5,9 @@
 <template>
   <div class="min-h-screen bg-leinen-100 text-leinen-900 dark:bg-leinen-950 dark:text-leinen-100">
     <div class="flex min-h-screen">
-      <NavigationSeitlich />
+      <NavigationSidebar />
       <div class="min-w-0 flex-1">
-        <NavigationSchmal />
+        <NavigationCompact />
         <slot />
       </div>
     </div>

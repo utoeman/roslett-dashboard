@@ -27,27 +27,27 @@ const { data, pending, error } = await useAsyncData(
 );
 
 const tiles = computed(() => [
-  { name: 'Lagerwert (FIFO)', value: formatMoney(data.value?.stock.valueEur ?? 0), path: '/produkte' },
+  { name: 'Lagerwert (FIFO)', value: formatMoney(data.value?.stock.valueEur ?? 0), path: '/products' },
   { name: 'Stück am Lager', value: data.value?.stock.units ?? 0, path: '/journal' },
-  { name: 'Unter Mindestbestand', value: data.value?.stock.variantsBelowMinimum ?? 0, path: '/produkte' },
-  { name: 'Produkte', value: data.value?.products ?? 0, path: '/produkte' },
+  { name: 'Unter Mindestbestand', value: data.value?.stock.variantsBelowMinimum ?? 0, path: '/products' },
+  { name: 'Produkte', value: data.value?.products ?? 0, path: '/products' },
   {
     name: 'Lieferanten',
     value: data.value?.suppliers ?? 0,
-    path: '/einstellungen/lieferanten',
+    path: '/settings/suppliers',
   },
   {
     name: 'Kostenpositionen',
     value: data.value?.costItems ?? 0,
-    path: '/einstellungen/kostenpositionen',
+    path: '/settings/cost-items',
   },
-  { name: 'Kanäle', value: data.value?.channels ?? 0, path: '/einstellungen/kanaele' },
+  { name: 'Kanäle', value: data.value?.channels ?? 0, path: '/settings/channels' },
 ]);
 </script>
 
 <template>
   <div>
-    <SeitenKopf titel="Übersicht" hinweis="Bestand und Stammdaten im Überblick" />
+    <PageHeader title="Übersicht" subtitle="Bestand und Stammdaten im Überblick" />
 
     <div class="px-6 py-4">
       <UAlert

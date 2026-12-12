@@ -94,16 +94,16 @@ async function toggleActive(item: CostItem) {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Kostenpositionen"
-      hinweis="Zuschläge auf den Einstandspreis. Übergreifende Positionen gelten für alle Produkte."
+    <PageHeader
+      title="Kostenpositionen"
+      subtitle="Zuschläge auf den Einstandspreis. Übergreifende Positionen gelten für alle Produkte."
     >
-      <template #aktionen>
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openDialog()">
           Position anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <UAlert
@@ -250,7 +250,7 @@ async function toggleActive(item: CostItem) {
             :error="fieldErrors.value"
             :help="form.kind === 'fix' ? 'Zum Beispiel 0,85' : 'Zum Beispiel 4,7 für 4,7 Prozent'"
           >
-            <BetragFeld v-if="form.kind === 'fix'" v-model="form.value" class="w-full" />
+            <MoneyField v-if="form.kind === 'fix'" v-model="form.value" class="w-full" />
             <UInput v-else v-model="form.value" class="w-full" />
           </UFormField>
 

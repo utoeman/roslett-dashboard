@@ -95,16 +95,16 @@ async function toggleActive(channel: Channel) {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Kanäle"
-      hinweis="Verkaufswege mit Gebühren, Versand und Porto. Grundlage für Preisrückrechnung und Marge je Verkauf."
+    <PageHeader
+      title="Kanäle"
+      subtitle="Verkaufswege mit Gebühren, Versand und Porto. Grundlage für Preisrückrechnung und Marge je Verkauf."
     >
-      <template #aktionen>
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openDialog()">
           Kanal anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <UAlert
@@ -236,17 +236,17 @@ async function toggleActive(channel: Channel) {
             :error="fieldErrors.feeFixed"
             help="Betrag je Verkauf. Zum Beispiel 0,20"
           >
-            <BetragFeld v-model="form.feeFixed" class="w-full" />
+            <MoneyField v-model="form.feeFixed" class="w-full" />
           </UFormField>
           <div class="grid gap-4 sm:grid-cols-3">
             <UFormField label="Versandpreis" :error="fieldErrors.shippingPriceGross" help="Brutto, zahlt der Kunde">
-              <BetragFeld v-model="form.shippingPriceGross" class="w-full" />
+              <MoneyField v-model="form.shippingPriceGross" class="w-full" />
             </UFormField>
             <UFormField label="Versandkostenfrei ab" :error="fieldErrors.freeShippingFrom" help="Warenwert brutto; leer = nie">
-              <BetragFeld v-model="form.freeShippingFrom" class="w-full" />
+              <MoneyField v-model="form.freeShippingFrom" class="w-full" />
             </UFormField>
             <UFormField label="Porto" :error="fieldErrors.defaultPostage" help="Tatsächliche Kosten je Paket">
-              <BetragFeld v-model="form.defaultPostage" class="w-full" />
+              <MoneyField v-model="form.defaultPostage" class="w-full" />
             </UFormField>
           </div>
           <UFormField label="Preisregel">

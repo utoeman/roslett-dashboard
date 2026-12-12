@@ -117,7 +117,7 @@ async function pushAll() {
             <tbody>
               <tr v-for="row in rows" :key="row.id">
                 <td class="px-2">
-                  <NuxtLink :to="`/produkte/${row.id}`" class="hover:text-ros-600" @click="open = false">
+                  <NuxtLink :to="`/products/${row.id}`" class="hover:text-ros-600" @click="open = false">
                     {{ row.name }}
                   </NuxtLink>
                 </td>

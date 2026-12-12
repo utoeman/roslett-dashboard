@@ -104,16 +104,16 @@ async function toggleArchived(supplier: Supplier) {
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Lieferanten"
-      hinweis="Herkunft der Chargen. Archivierte Lieferanten bleiben in bestehenden Chargen erhalten."
+    <PageHeader
+      title="Lieferanten"
+      subtitle="Herkunft der Chargen. Archivierte Lieferanten bleiben in bestehenden Chargen erhalten."
     >
-      <template #aktionen>
+      <template #actions>
         <UButton icon="i-lucide-plus" size="sm" class="rounded-[8px]" @click="openDialog()">
           Lieferant anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <UAlert
@@ -257,7 +257,7 @@ async function toggleArchived(supplier: Supplier) {
             :error="fieldErrors.defaultCurrency"
             help="Wird bei neuen Wareneingängen dieses Lieferanten vorbelegt."
           >
-            <WaehrungAuswahl v-model="form.defaultCurrency" />
+            <CurrencySelect v-model="form.defaultCurrency" />
           </UFormField>
           <UFormField label="Notiz" :error="fieldErrors.note">
             <UTextarea v-model="form.note" :rows="2" class="w-full" />

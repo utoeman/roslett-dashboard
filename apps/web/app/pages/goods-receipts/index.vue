@@ -60,7 +60,7 @@ async function create() {
       },
     });
     dialogOpen.value = false;
-    await navigateTo(`/wareneingang/${created.id}`);
+    await navigateTo(`/goods-receipts/${created.id}`);
   } catch (err) {
     const { message: text, fields } = readError(err);
     message.value = text;
@@ -80,17 +80,17 @@ function status(item: GoodsReceiptListItem): { label: string; color: 'neutral' |
 function openRow(id: string, event: MouseEvent) {
   if ((event.target as HTMLElement | null)?.closest('a, button')) return;
   if ((window.getSelection()?.toString() ?? '') !== '') return;
-  navigateTo(`/wareneingang/${id}`);
+  navigateTo(`/goods-receipts/${id}`);
 }
 </script>
 
 <template>
   <div>
-    <SeitenKopf
-      titel="Wareneingang"
-      hinweis="Lieferantenrechnungen und eigene Produktion mit Positionen, Nebenkosten und Zugängen."
+    <PageHeader
+      title="Wareneingang"
+      subtitle="Lieferantenrechnungen und eigene Produktion mit Positionen, Nebenkosten und Zugängen."
     >
-      <template #aktionen>
+      <template #actions>
         <UButton icon="i-lucide-scissors" size="sm" variant="outline" class="rounded-[8px]" @click="openDialog('production')">
           Produktion anlegen
         </UButton>
@@ -98,7 +98,7 @@ function openRow(id: string, event: MouseEvent) {
           Wareneingang anlegen
         </UButton>
       </template>
-    </SeitenKopf>
+    </PageHeader>
 
     <div class="px-6 py-4">
       <UAlert
@@ -151,7 +151,7 @@ function openRow(id: string, event: MouseEvent) {
               @click="openRow(item.id, $event)"
             >
               <td class="px-4">
-                <NuxtLink :to="`/wareneingang/${item.id}`" class="font-mono font-medium group-hover:text-ros-600">
+                <NuxtLink :to="`/goods-receipts/${item.id}`" class="font-mono font-medium group-hover:text-ros-600">
                   {{ item.number }}
                 </NuxtLink>
               </td>
@@ -216,7 +216,7 @@ function openRow(id: string, event: MouseEvent) {
             :error="fieldErrors.currency"
             help="Vorbelegt vom Lieferanten. Der EZB-Kurs zum Rechnungsdatum wird automatisch geholt."
           >
-            <WaehrungAuswahl v-model="form.currency" />
+            <CurrencySelect v-model="form.currency" />
           </UFormField>
           <UFormField
             v-if="fieldErrors.exchangeRate || form.exchangeRate"

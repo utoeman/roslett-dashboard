@@ -169,6 +169,22 @@ describe('diffProductSet', () => {
     });
   });
 
+  it('ordnet Varianten über die Shopify-ID zu, wenn sich die SKU geändert hat (G37)', () => {
+    const want = desired();
+    want.variants = want.variants.map((v, i) => ({ ...v, id: `gid://shopify/ProductVariant/${i + 1}` }));
+    const current = {
+      ...want,
+      variants: want.variants.map((v) => ({ ...v, sku: v.sku.replace('-KIS-', '-ALT-') })),
+    };
+    expect(diffProductSet(want, current)).toEqual({
+      changes: [
+        { field: 'ROS-KIS-0012-SAN-4545 · SKU', from: 'ROS-ALT-0012-SAN-4545', to: 'ROS-KIS-0012-SAN-4545' },
+        { field: 'ROS-KIS-0012-SAN-5050 · SKU', from: 'ROS-ALT-0012-SAN-5050', to: 'ROS-KIS-0012-SAN-5050' },
+      ],
+      removedVariants: [],
+    });
+  });
+
   it('zeigt Gewicht und Kategorie im Vergleich', () => {
     const want = buildProductSet(product({ shopifyCategoryId: 'gid://shopify/TaxonomyCategory/hg-1' }), manufacturer).input;
     const { changes } = diffProductSet(want, { ...desired(), category: undefined });

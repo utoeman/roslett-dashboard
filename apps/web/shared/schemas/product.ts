@@ -94,6 +94,8 @@ export const updateProductSchema = z.object({
   /** Printed on the packaging (care and safety instructions). */
   careNotes: optionalText(),
   safetyNotes: optionalText(),
+  /** Internal only, never sent to Shopify (G41). */
+  internalNote: optionalText(),
   archivedAt: z.coerce.date().nullable().optional(),
 });
 

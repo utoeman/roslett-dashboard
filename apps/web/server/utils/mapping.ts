@@ -47,6 +47,7 @@ type ProductRow = {
   vatCategory: 'standard' | 'reduced';
   careNotes: string | null;
   safetyNotes: string | null;
+  internalNote: string | null;
   shopifyProductId: string | null;
   archivedAt: Date | null;
   createdAt: Date;
@@ -70,6 +71,7 @@ export function mapProduct(row: ProductRow) {
     vatCategory: row.vatCategory,
     careNotes: row.careNotes,
     safetyNotes: row.safetyNotes,
+    internalNote: row.internalNote,
     shopifyProductId: row.shopifyProductId,
     archivedAt: row.archivedAt,
     createdAt: row.createdAt,

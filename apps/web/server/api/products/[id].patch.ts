@@ -62,6 +62,7 @@ export default defineEventHandler(async (event) => {
   if (fields.vatCategory !== undefined) productChanges.vatCategory = fields.vatCategory;
   if (fields.careNotes !== undefined) productChanges.careNotes = fields.careNotes;
   if (fields.safetyNotes !== undefined) productChanges.safetyNotes = fields.safetyNotes;
+  if (fields.internalNote !== undefined) productChanges.internalNote = fields.internalNote;
   if (fields.archivedAt !== undefined) productChanges.archivedAt = fields.archivedAt;
 
   try {

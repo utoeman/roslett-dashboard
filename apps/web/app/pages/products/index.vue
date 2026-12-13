@@ -237,6 +237,13 @@ function stockOf(product: Product) {
                 >
                   {{ product.name }}
                 </NuxtLink>
+                <UIcon
+                  v-if="product.internalNote"
+                  name="i-lucide-sticky-note"
+                  class="ml-1.5 size-3.5 align-[-2px] text-leinen-500"
+                  :title="product.internalNote"
+                  aria-label="Interne Notiz"
+                />
                 <UBadge
                   v-if="product.archivedAt"
                   size="sm"

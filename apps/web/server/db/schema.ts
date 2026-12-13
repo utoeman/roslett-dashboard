@@ -141,6 +141,8 @@ export const products = pgTable('products', {
   /** Printed on the packaging, German only (translations live in Shopify). */
   careNotes: text('care_notes'),
   safetyNotes: text('safety_notes'),
+  /** Internal only, never sent to Shopify (G41). */
+  internalNote: text('internal_note'),
   /** Shopify GID, set when a variant is linked by SKU (G5). */
   shopifyProductId: text('shopify_product_id'),
   /** Last `productSet` and the hash of what was sent; a different hash means "changed since". */

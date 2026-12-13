@@ -86,6 +86,8 @@ export interface Product {
   vatCategory: VatCategory;
   careNotes: string | null;
   safetyNotes: string | null;
+  /** Internal only, never sent to Shopify (G41). */
+  internalNote: string | null;
   /** Set once the product is in Shopify (linked or pushed). */
   shopifyProductId: string | null;
   archivedAt: string | null;

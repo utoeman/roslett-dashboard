@@ -39,6 +39,7 @@ const form = reactive({
   vatCategory: 'standard' as 'standard' | 'reduced',
   careNotes: '',
   safetyNotes: '',
+  internalNote: '',
 });
 // Fiber labelling only applies to textiles; origin and HS code to everything.
 const isTextile = computed(() => data.value?.category.group === 'textile');
@@ -67,6 +68,7 @@ watchEffect(() => {
     form.vatCategory = data.value.vatCategory;
     form.careNotes = data.value.careNotes ?? '';
     form.safetyNotes = data.value.safetyNotes ?? '';
+    form.internalNote = data.value.internalNote ?? '';
   }
 });
 
@@ -82,7 +84,8 @@ useUnsavedChanges(
       form.basePriceGross !== toInput(data.value.basePriceGross) ||
       form.vatCategory !== data.value.vatCategory ||
       form.careNotes !== (data.value.careNotes ?? '') ||
-      form.safetyNotes !== (data.value.safetyNotes ?? '')),
+      form.safetyNotes !== (data.value.safetyNotes ?? '') ||
+      form.internalNote !== (data.value.internalNote ?? '')),
 );
 
 async function saveProduct() {
@@ -100,6 +103,7 @@ async function saveProduct() {
         vatCategory: form.vatCategory,
         careNotes: form.careNotes,
         safetyNotes: form.safetyNotes,
+        internalNote: form.internalNote,
       },
     });
     editing.value = false;
@@ -615,6 +619,9 @@ async function pushShopify() {
                 <UTextarea v-model="form.safetyNotes" :rows="3" class="w-full" />
               </UFormField>
             </div>
+            <UFormField label="Interne Notiz" :error="fieldErrors.internalNote" help="Nur im Dashboard, wird nicht nach Shopify übertragen.">
+              <UTextarea v-model="form.internalNote" :rows="2" class="w-full" />
+            </UFormField>
             <div class="flex justify-end gap-2">
               <UButton
                 color="neutral"
@@ -662,6 +669,10 @@ async function pushShopify() {
             <div>
               <dt class="text-xs text-leinen-500">Sicherheitshinweise</dt>
               <dd class="whitespace-pre-line">{{ data.safetyNotes ?? '–' }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-xs text-leinen-500">Interne Notiz</dt>
+              <dd class="whitespace-pre-line">{{ data.internalNote ?? '–' }}</dd>
             </div>
           </dl>
         </section>

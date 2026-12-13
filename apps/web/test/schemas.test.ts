@@ -571,3 +571,14 @@ describe('createRefundSchema – Retoure, Erstattung, Kulanz', () => {
     expect(issues({ amountGross: '0' })).toEqual(['amountGross']);
   });
 });
+
+describe('updateProductSchema – interne Notiz (G41)', () => {
+  it('übernimmt die Notiz gekürzt um Leerraum', () => {
+    expect(updateProductSchema.parse({ internalNote: '  UVP alt 34,90 €  ' })).toEqual({ internalNote: 'UVP alt 34,90 €' });
+  });
+
+  it('leert die Notiz bei leerem Text und lässt sie ohne Angabe unverändert', () => {
+    expect(updateProductSchema.parse({ internalNote: '' })).toEqual({ internalNote: null });
+    expect(updateProductSchema.parse({})).not.toHaveProperty('internalNote');
+  });
+});

@@ -2,6 +2,16 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.25.0 (2026-12-13)
+
+### Neu
+
+- discount per sale line (#80)
+
+### Doku
+
+- G39 table sets split into parts (#79)
+
 ## v0.24.0 (2026-12-12)
 
 ### Technik

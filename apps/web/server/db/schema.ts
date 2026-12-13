@@ -432,6 +432,8 @@ export const saleItems = pgTable(
     quantity: integer('quantity').notNull(),
     unitPriceGross: money('unit_price_gross').notNull(),
     vatRate: numeric('vat_rate', { precision: 5, scale: 4 }).notNull(),
+    /** Part of the sale's discount that belongs to this line (G40); 0 for manual sales. */
+    discountGross: money('discount_gross').notNull().default('0'),
     /** Shopify line item; refunds name the line by it. */
     shopifyLineItemId: text('shopify_line_item_id'),
   },

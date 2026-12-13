@@ -1,7 +1,7 @@
 /**
  * Sales: channel defaults for shipping and flat fees, and the margin per sale
- * line. Order-level amounts are split by goods value; everything that enters
- * the margin is net.
+ * line. Order-level amounts are split by goods value, except discounts that
+ * belong to one line (G40); everything that enters the margin is net.
  */
 
 import type { Cents, Rate } from './money.js';
@@ -25,6 +25,8 @@ export interface SaleLine {
   readonly unitCostItemsEur: Cents;
   /** Refunds booked on this line. */
   readonly refundGross?: Cents;
+  /** Part of the sale's discount that belongs to this line (G40). */
+  readonly discountGross?: Cents;
 }
 
 export interface SaleInput {
@@ -114,7 +116,12 @@ export function saleMargins(input: SaleInput): SaleMarginResult {
   input.lines.forEach(assertLine);
 
   const weights = input.lines.map(goodsGrossOf);
-  const discounts = distributeByWeight(assertCents(input.discountGross, 'Rabatt'), weights);
+  // G40: a line's own discount stays on it; only the rest is split by goods value.
+  const ownDiscounts = input.lines.map((l) => assertCents(l.discountGross ?? 0, 'Rabatt der Position'));
+  const restDiscount = assertCents(input.discountGross, 'Rabatt') - sum(ownDiscounts);
+  if (restDiscount < 0) throw new SalesError('Die Rabatte der Positionen sind höher als der Rabatt des Verkaufs.');
+  const restShares = distributeByWeight(restDiscount, weights);
+  const discounts = ownDiscounts.map((own, i) => own + (restShares[i] ?? 0));
   const shipping = distributeByWeight(assertCents(input.shippingRevenueGross, 'Versanderlös'), weights);
   const postage = distributeByWeight(assertCents(input.postageCost, 'Porto'), weights);
   const fees = distributeByWeight(assertCents(input.feesEur, 'Gebühren'), weights);

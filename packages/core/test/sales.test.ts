@@ -84,6 +84,32 @@ describe('saleMargins', () => {
     expect(result.lines.map((l) => l.shippingRevenueNetEur)).toEqual([252, 84]);
   });
 
+  it('bucht den Rabatt einer Position nur auf diese (G40)', () => {
+    const result = saleMargins({
+      ...noExtras,
+      discountGross: 399,
+      lines: [line('a', 1, 3990, { discountGross: 399 }), line('b', 1, 2100)],
+    });
+    // 399 / 1.19 = 335.3 → 335
+    expect(result.lines.map((l) => l.discountNetEur)).toEqual([335, 0]);
+  });
+
+  it('verteilt nur den Rest ohne Position nach Warenwert (G40)', () => {
+    const result = saleMargins({
+      ...noExtras,
+      discountGross: 500,
+      lines: [line('a', 1, 3000, { discountGross: 100 }), line('b', 1, 1000)],
+    });
+    // 100 own + 300 of the rest = 400 → 336; 100 of the rest → 84
+    expect(result.lines.map((l) => l.discountNetEur)).toEqual([336, 84]);
+  });
+
+  it('lehnt Positionsrabatte über dem Rabatt des Verkaufs ab', () => {
+    expect(() =>
+      saleMargins({ ...noExtras, discountGross: 100, lines: [line('a', 1, 1000, { discountGross: 200 })] }),
+    ).toThrow(SalesError);
+  });
+
   it('verliert beim Verteilen keinen Cent', () => {
     const result = saleMargins({
       ...noExtras,

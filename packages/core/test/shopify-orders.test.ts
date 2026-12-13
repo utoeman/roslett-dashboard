@@ -40,10 +40,26 @@ describe('saleFromShopifyOrder', () => {
       status: 'open',
       cancelled: false,
       lines: [
-        { lineItemId: 'gid://shopify/LineItem/1', variantId: 'gid://shopify/ProductVariant/1', sku: 'A', quantity: 1, unitPriceGross: 3490 },
-        { lineItemId: 'gid://shopify/LineItem/2', variantId: 'gid://shopify/ProductVariant/2', sku: 'B', quantity: 1, unitPriceGross: 3990 },
+        { lineItemId: 'gid://shopify/LineItem/1', variantId: 'gid://shopify/ProductVariant/1', sku: 'A', quantity: 1, unitPriceGross: 3490, discountGross: 0 },
+        { lineItemId: 'gid://shopify/LineItem/2', variantId: 'gid://shopify/ProductVariant/2', sku: 'B', quantity: 1, unitPriceGross: 3990, discountGross: 0 },
       ],
     });
+  });
+
+  it('übernimmt den Rabatt je Position (G40)', () => {
+    const base = order();
+    const sale = saleFromShopifyOrder(
+      order({ subtotal: '70.81', lines: [base.lines[0]!, { ...base.lines[1]!, discounts: ['2.99', '1.0'] }] }),
+    );
+    expect(sale.discountGross).toBe(399);
+    expect(sale.lines.map((l) => l.discountGross)).toEqual([0, 399]);
+  });
+
+  it('lehnt Positionsrabatte über dem Rabatt der Bestellung ab', () => {
+    const base = order();
+    expect(() => saleFromShopifyOrder(order({ lines: [{ ...base.lines[0]!, discounts: ['1.0'] }, base.lines[1]!] }))).toThrow(
+      ShopifyImportError,
+    );
   });
 
   it('rechnet den Rabatt aus Warenwert minus Zwischensumme und nimmt den Versand', () => {

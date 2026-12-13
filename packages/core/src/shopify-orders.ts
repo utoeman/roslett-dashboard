@@ -20,6 +20,8 @@ export interface ShopifyOrderLine {
   sku: string | null;
   quantity: number;
   unitPrice: string;
+  /** Discounts Shopify allocated to the whole line (G40); none if absent. */
+  discounts?: string[];
 }
 
 export interface ShopifyRefundLine {
@@ -61,6 +63,8 @@ export interface ImportedSaleLine {
   sku: string | null;
   quantity: number;
   unitPriceGross: Cents;
+  /** Discount on the whole line; the rest of the order discount is split by goods value (G40). */
+  discountGross: Cents;
 }
 
 export interface ImportedSale {
@@ -115,8 +119,14 @@ export function saleFromShopifyOrder(order: ShopifyOrder): ImportedSale {
     sku: line.sku,
     quantity: line.quantity,
     unitPriceGross: shopifyAmountToCents(line.unitPrice),
+    discountGross: sum((line.discounts ?? []).map(shopifyAmountToCents)),
   }));
   const goodsGross = sum(lines.map((l) => l.quantity * l.unitPriceGross));
+  // Line and order discounts together; the subtotal already has both applied.
+  const discountGross = Math.max(0, goodsGross - shopifyAmountToCents(order.subtotal));
+  if (sum(lines.map((l) => l.discountGross)) > discountGross) {
+    throw new ShopifyImportError(`${order.name}: Die Rabatte der Positionen sind höher als der Rabatt der Bestellung.`);
+  }
 
   return {
     externalOrderNumber: order.name,
@@ -124,8 +134,7 @@ export function saleFromShopifyOrder(order: ShopifyOrder): ImportedSale {
     deliveryCountry: order.countryCode ?? 'DE',
     countryAssumed: order.countryCode === null,
     shippingRevenueGross: shopifyAmountToCents(order.shipping),
-    // Line and order discounts together; the subtotal already has both applied.
-    discountGross: Math.max(0, goodsGross - shopifyAmountToCents(order.subtotal)),
+    discountGross,
     status: order.displayFulfillmentStatus === 'FULFILLED' ? 'shipped' : 'open',
     cancelled: order.cancelledAt !== null,
     lines,

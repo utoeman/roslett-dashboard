@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.26.0 (2026-12-13)
+
+### Neu
+
+- internal product note (#81)
+
 ## v0.25.0 (2026-12-13)
 
 ### Neu

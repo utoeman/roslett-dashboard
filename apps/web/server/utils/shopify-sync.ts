@@ -47,7 +47,14 @@ interface OrderNode {
   subtotalPriceSet: Money;
   totalShippingPriceSet: Money;
   lineItems: {
-    nodes: { id: string; sku: string | null; quantity: number; variant: { id: string } | null; originalUnitPriceSet: Money }[];
+    nodes: {
+      id: string;
+      sku: string | null;
+      quantity: number;
+      variant: { id: string } | null;
+      originalUnitPriceSet: Money;
+      discountAllocations: { allocatedAmountSet: Money }[];
+    }[];
   };
   refunds: {
     id: string;
@@ -73,7 +80,12 @@ const ORDERS_QUERY = `query Orders($after: String, $query: String) {
       shippingAddress { countryCodeV2 }
       subtotalPriceSet { shopMoney { amount } }
       totalShippingPriceSet { shopMoney { amount } }
-      lineItems(first: 100) { nodes { id sku quantity variant { id } originalUnitPriceSet { shopMoney { amount } } } }
+      lineItems(first: 100) {
+        nodes {
+          id sku quantity variant { id } originalUnitPriceSet { shopMoney { amount } }
+          discountAllocations { allocatedAmountSet { shopMoney { amount } } }
+        }
+      }
       refunds(first: 50) {
         id createdAt note
         totalRefundedSet { shopMoney { amount } }
@@ -102,6 +114,8 @@ function toOrder(node: OrderNode): ShopifyOrder {
       sku: l.sku,
       quantity: l.quantity,
       unitPrice: l.originalUnitPriceSet.shopMoney.amount,
+      // G40: product and order discounts as Shopify allocated them to this line.
+      discounts: l.discountAllocations.map((a) => a.allocatedAmountSet.shopMoney.amount),
     })),
     refunds: node.refunds.map((r) => ({
       id: r.id,
@@ -196,7 +210,13 @@ async function createSale(tx: Tx, order: ShopifyOrder, channels: readonly Channe
           'und rufen Sie erneut ab.',
       );
     }
-    return { variantId: variant.id, quantity: line.quantity, unitPriceGross: line.unitPriceGross, shopifyLineItemId: line.lineItemId };
+    return {
+      variantId: variant.id,
+      quantity: line.quantity,
+      unitPriceGross: line.unitPriceGross,
+      discountGross: line.discountGross,
+      shopifyLineItemId: line.lineItemId,
+    };
   });
 
   const prepared = await prepareSale(tx, {

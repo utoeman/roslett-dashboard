@@ -51,7 +51,8 @@ Buchungstypen sind die vorhandenen aus `stock_entry_kind` (Schritt 3 im Abgleich
 2. Kanal bestimmen (Abschnitt 5), Verkauf und Positionen anlegen, Lieferland und MwSt-Satz
    je Position speichern.
 3. Pro Position `sale`-Buchung, FIFO-Zuordnung wie im Domain-Modell; Fehlmenge mit Warnung (E8).
-4. Gebühren pauschal aus dem Kanal, Versand, Rabatt und Porto anteilig nach Warenwert (Schritt 5).
+4. Gebühren pauschal aus dem Kanal, Versand und Porto anteilig nach Warenwert (Schritt 5); Rabatte je Position
+   bleiben auf ihrer Position, nur der Rest ohne Position wird nach Warenwert verteilt (G40).
 
 ### V2 Retoure, Erstattung, Storno (Shopify → Dashboard)
 - `refunds/create` mit Wiedereinlagerung (`restockType` = `RETURN` oder `CANCEL`):

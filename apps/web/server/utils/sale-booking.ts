@@ -33,7 +33,14 @@ export interface SaleDraft {
   /** Without a value the channel's default postage applies. */
   postageCost?: Cents;
   discountGross: Cents;
-  items: readonly { variantId: string; quantity: number; unitPriceGross: Cents; shopifyLineItemId?: string }[];
+  items: readonly {
+    variantId: string;
+    quantity: number;
+    unitPriceGross: Cents;
+    /** Imported orders only (G40). */
+    discountGross?: Cents;
+    shopifyLineItemId?: string;
+  }[];
   status?: 'open' | 'shipped';
   shopifyOrderId?: string;
 }
@@ -132,6 +139,7 @@ export async function insertSale(tx: Tx, prepared: PreparedSale): Promise<{ id: 
         quantity: line.quantity,
         unitPriceGross: centsToNumeric(line.unitPriceGross) ?? '0',
         vatRate: rateToNumeric(line.vatRate) ?? '0',
+        discountGross: centsToNumeric(line.discountGross ?? 0) ?? '0',
         shopifyLineItemId: line.shopifyLineItemId ?? null,
       })
       .returning({ id: schema.saleItems.id });

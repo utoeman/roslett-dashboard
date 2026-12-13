@@ -151,6 +151,7 @@ export async function loadSales(db: Reader, ids: readonly string[]) {
         quantity: item.quantity,
         unitPriceGross: numericToCents(item.unitPriceGross) ?? 0,
         vatRate: numericToRate(item.vatRate) ?? 0,
+        discountGross: numericToCents(item.discountGross) ?? 0,
         costOfGoodsEur,
         unitCostItemsEur,
         refundGross: sumOf(refundsOf(item.id), 'amountGross'),

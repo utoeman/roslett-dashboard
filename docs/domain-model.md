@@ -195,7 +195,7 @@ Geliefert = Summe der Zugangsbuchungen. Restmenge = Summe aller Zuordnungen der 
 | delivery_country | char(2) | (E12) |
 | shipping_revenue_gross | Geld | 0 bei versandkostenfrei |
 | postage_cost | Geld | Vorbelegung aus Kanal |
-| discount_gross | Geld | Rabatt auf Bestellebene |
+| discount_gross | Geld | Rabatt der ganzen Bestellung (Summe inkl. Positionsrabatte) |
 | status | enum `open`, `shipped`, `cancelled` | Retoure-Status wird aus Buchungen abgeleitet |
 | created_at | timestamp | |
 
@@ -207,6 +207,7 @@ Geliefert = Summe der Zugangsbuchungen. Restmenge = Summe aller Zuordnungen der 
 | quantity | int | |
 | unit_price_gross | Geld | tatsächlicher Preis |
 | vat_rate | decimal | zum Verkaufszeitpunkt gespeichert |
+| discount_gross | Geld | Rabatt dieser Position aus Shopify (G40), sonst 0 |
 
 **fees**
 | Spalte | Typ | Hinweis |
@@ -302,7 +303,8 @@ Eigenfertigung braucht keinen eigenen Buchungstyp: Der Zugang einer Produktion i
 7. **Abgeschlossener Monat:** keine Storno-Buchungen mehr; Buchungen mit Datum darin wirken als
    Korrektur im laufenden Monat; nie wieder öffnen.
 8. **Doppelter Import:** `channel_id + external_order_number` ist eindeutig.
-9. **Rabatt, Versanderlös, Porto, Gebühren** werden nach Warenwert auf die Positionen verteilt.
+9. **Rabatt, Versanderlös, Porto, Gebühren** werden nach Warenwert auf die Positionen verteilt; ein Rabatt, der einer
+   Position gehört, bleibt auf ihr (G40).
 10. **Variante archivieren** nur bei Bestand 0.
 11. **Marge je Verkaufsposition** = VK netto − Wareneinsatz (FIFO) − Stückkosten − Gebühren
     − Porto + Versanderlös netto − Rabatt netto. Marge in % bezogen auf VK netto; Aufschlag

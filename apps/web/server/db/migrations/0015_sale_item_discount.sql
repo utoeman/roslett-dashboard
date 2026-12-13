@@ -1,0 +1,1 @@
+ALTER TABLE "sale_items" ADD COLUMN "discount_gross" numeric(14, 4) DEFAULT '0' NOT NULL;

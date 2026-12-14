@@ -183,6 +183,29 @@ export function buildProductSet(
   return { input, warnings };
 }
 
+/** Keys the dashboard sets itself; a missing one is meant to be cleared in Shopify. */
+const OWN_PRODUCT_METAFIELDS = new Set(['fiber', 'fiber_filling', 'care_instructions', 'safety_information', 'manufacturer']);
+const OWN_VARIANT_METAFIELDS = new Set(['fiber', 'fiber_filling']);
+
+const foreign = (current: MetafieldInput[], own: Set<string>) => current.filter((m) => !own.has(m.key));
+
+/**
+ * `productSet` deletes metafields missing from the input, so Shopify's own ones (e.g. the
+ * regular price of an opening offer) are sent back unchanged (G42). Variants match by Shopify ID.
+ */
+export function keepShopMetafields(desired: ProductSetInput, current: ProductSetInput | null): ProductSetInput {
+  if (current === null) return desired;
+  const currentById = new Map(current.variants.flatMap((v) => (v.id ? [[v.id, v] as const] : [])));
+  return {
+    ...desired,
+    metafields: [...desired.metafields, ...foreign(current.metafields, OWN_PRODUCT_METAFIELDS)],
+    variants: desired.variants.map((v) => {
+      const match = v.id ? currentById.get(v.id) : undefined;
+      return match ? { ...v, metafields: [...v.metafields, ...foreign(match.metafields, OWN_VARIANT_METAFIELDS)] } : v;
+    }),
+  };
+}
+
 export interface ProductDiff {
   changes: { field: string; from: string | null; to: string | null }[];
   /** SKUs Shopify has on the product but the dashboard does not: `productSet` removes them. */

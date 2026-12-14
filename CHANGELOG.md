@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.26.1 (2026-12-14)
+
+### Fehlerbehebungen
+
+- keep shop metafields on product push (#83)
+
 ## v0.26.0 (2026-12-13)
 
 ### Neu

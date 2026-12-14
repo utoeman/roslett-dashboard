@@ -9,6 +9,7 @@ import {
   ProductPushError,
   buildProductSet,
   diffProductSet,
+  keepShopMetafields,
   type ProductSetInput,
   type ProductStatus,
 } from '@roslett/core';
@@ -216,7 +217,7 @@ export async function productShopifyPreview(db: Db, productId: string): Promise<
 export async function pushProductToShopify(db: Db, productId: string): Promise<ShopifyProductPushResult> {
   const { row, input, warnings } = await loadProduct(db, productId);
   const current = await currentProduct(input);
-  const payload = withVariantIds(input, current);
+  const payload = keepShopMetafields(withVariantIds(input, current), current ? toInput(current) : null);
 
   const data = await shopifyGraphql<{
     productSet: {

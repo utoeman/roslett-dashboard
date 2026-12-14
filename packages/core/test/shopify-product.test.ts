@@ -3,6 +3,7 @@ import {
   ProductPushError,
   buildProductSet,
   diffProductSet,
+  keepShopMetafields,
   productHandle,
   type ProductPushProduct,
   type ProductSetInput,
@@ -198,6 +199,47 @@ describe('diffProductSet', () => {
     const linked = { ...desired(), status: undefined };
     current.status = 'ACTIVE';
     expect(diffProductSet(linked, current).changes).toEqual([]);
+  });
+});
+
+describe('keepShopMetafields (G42)', () => {
+  const regularPrice = { namespace: 'custom', key: 'regular_price', type: 'money', value: '{"amount":"12.90","currency_code":"EUR"}' };
+  const linked = (): ProductSetInput => {
+    const input = buildProductSet(product({ shopifyProductId: 'gid://shopify/Product/1' }), manufacturer).input;
+    input.variants = input.variants.map((v, i) => ({ ...v, id: `gid://shopify/ProductVariant/${i + 1}` }));
+    return input;
+  };
+
+  it('schickt Metafelder aus Shopify mit, die das Dashboard nicht setzt', () => {
+    const current = linked();
+    current.metafields = [...current.metafields, regularPrice];
+    const kept = keepShopMetafields(linked(), current);
+    expect(kept.metafields).toContainEqual(regularPrice);
+    expect(kept.metafields).toHaveLength(current.metafields.length);
+  });
+
+  it('behält fremde Metafelder auch an der Variante, zugeordnet über die Shopify-ID', () => {
+    const badge = { namespace: 'custom', key: 'badge', type: 'single_line_text_field', value: 'Neu' };
+    const current = linked();
+    current.variants[1] = { ...current.variants[1]!, sku: 'ALT', metafields: [badge] };
+    const kept = keepShopMetafields(linked(), current);
+    expect(kept.variants[0]!.metafields).not.toContainEqual(badge);
+    expect(kept.variants[1]!.metafields).toContainEqual(badge);
+  });
+
+  it('übernimmt keine alten Werte für Felder, die das Dashboard setzt oder geleert hat', () => {
+    const current = linked();
+    current.metafields = [
+      { namespace: 'custom', key: 'care_instructions', type: 'multi_line_text_field', value: 'alt' },
+      { namespace: 'custom', key: 'safety_information', type: 'multi_line_text_field', value: 'alt' },
+    ];
+    const kept = keepShopMetafields(linked(), current);
+    expect(kept.metafields).toContainEqual(expect.objectContaining({ key: 'care_instructions', value: '40 °C' }));
+    expect(kept.metafields.map((m) => m.key)).not.toContain('safety_information');
+  });
+
+  it('ändert nichts ohne Shopify-Produkt', () => {
+    expect(keepShopMetafields(linked(), null)).toEqual(linked());
   });
 });
 

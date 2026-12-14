@@ -34,6 +34,7 @@ Rechnungen (bleibt Shopify bzw. Lexware Office).
 | Verkaufspreis (ein Preis für alle Kanäle) | Dashboard | Push → Shopify |
 | Einstandspreis („Kosten pro Artikel“) | Dashboard | Push → Shopify |
 | GPSR- und Textilangaben (Metafelder) | Dashboard | Push → Shopify |
+| Übrige `custom`-Metafelder (z. B. regulärer Preis) | **Shopify** | bleiben beim Push erhalten (G42) |
 | Bestandsmenge | **Shopify** | Pull |
 | Bestellungen aller Kanäle | **Shopify** | Pull |
 | Retouren, Erstattungen, Stornos | **Shopify** | Pull |

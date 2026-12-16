@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.27.0 (2026-12-16)
+
+### Neu
+
+- editable variant size (#84)
+
 ## v0.26.1 (2026-12-14)
 
 ### Fehlerbehebungen

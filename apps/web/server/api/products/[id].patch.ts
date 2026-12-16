@@ -10,7 +10,7 @@ import {
 import { readJsonBody, readId, requireFound } from '../../utils/validation.js';
 import { badRequest, databaseError } from '../../utils/errors.js';
 import { centsToNumeric } from '../../utils/money.js';
-import { buildVariantRows, loadProduct } from '../../utils/products.js';
+import { buildVariantRows, loadProduct, variantSku } from '../../utils/products.js';
 
 /** Product fields and variant changes in one call, so the form saves atomically. */
 const bodySchema = updateProductSchema.extend({
@@ -19,9 +19,9 @@ const bodySchema = updateProductSchema.extend({
 });
 
 /**
- * Updates a product in one transaction. Color and size are fixed; a new
- * category rewrites the category segment of every SKU (G37). Variants are
- * archived via `archivedAt`.
+ * Updates a product in one transaction. The color is fixed; a new size rebuilds
+ * the variant's SKU (G43), a new category the category segment of every SKU
+ * (G37). Variants are archived via `archivedAt`.
  */
 export default defineEventHandler(async (event) => {
   const id = readId(event);
@@ -92,16 +92,24 @@ export default defineEventHandler(async (event) => {
           .values(await buildVariantRows(tx, existing, categoryCode, newVariants, 'newVariants'));
       }
 
-      for (const variant of updatedVariants ?? []) {
+      for (const [index, variant] of (updatedVariants ?? []).entries()) {
         const current = await tx.query.variants.findFirst({
           where: eq(schema.variants.id, variant.id),
-          columns: { productId: true },
+          columns: { productId: true, size: true },
+          with: { color: { columns: { code: true } } },
         });
         if (current === undefined || current.productId !== id) {
           throw badRequest('Die Variante gehört nicht zu diesem Produkt.');
         }
 
         const changes: Record<string, unknown> = {};
+        if (variant.size !== undefined && variant.size !== current.size) {
+          changes.size = variant.size;
+          changes.sku = variantSku(
+            { categoryCode, productNumber: existing.number, colorCode: current.color?.code ?? null, size: variant.size },
+            `updatedVariants.${index}.size`,
+          );
+        }
         if (variant.priceGross !== undefined) changes.priceGross = centsToNumeric(variant.priceGross);
         if (variant.minimumStock !== undefined) changes.minimumStock = variant.minimumStock;
         if (variant.archivedAt !== undefined) changes.archivedAt = variant.archivedAt;

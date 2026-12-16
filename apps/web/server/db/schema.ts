@@ -154,8 +154,8 @@ export const products = pgTable('products', {
 
 /**
  * Every product has at least one variant, so batches, entries and prices
- * always attach to a variant. Color and size are fixed because they make up
- * the SKU; the unique SKU also keeps color + size unique per product.
+ * always attach to a variant. The color is fixed, a new size rebuilds the SKU
+ * (G43); the unique SKU also keeps color + size unique per product.
  */
 export const variants = pgTable(
   'variants',

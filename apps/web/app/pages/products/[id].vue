@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkuError, buildSku } from '@roslett/core';
 import type {
   Category,
   Color,
@@ -154,12 +155,37 @@ const variantForm = reactive({
   weightGrams: '',
 });
 
+// A new size rebuilds the SKU (G43), optionally for all colors that share the old size.
+const sizeForAll = ref(false);
+const normalizedSize = computed(() => variantForm.size.trim() || null);
+const sizeChanged = computed(() => editingVariant.value !== null && normalizedSize.value !== editingVariant.value.size);
+const sameSizeVariants = computed(() =>
+  (data.value?.variants ?? []).filter(
+    (v) => v.archivedAt === null && v.id !== editingVariant.value?.id && v.size === editingVariant.value?.size,
+  ),
+);
+const newSku = computed(() => {
+  if (!data.value || !editingVariant.value) return null;
+  try {
+    return buildSku({
+      categoryCode: data.value.category.code,
+      productNumber: data.value.number,
+      colorCode: editingVariant.value.color?.code,
+      size: normalizedSize.value,
+    });
+  } catch (err) {
+    if (err instanceof SkuError) return null;
+    throw err;
+  }
+});
+
 function openVariantDialog(variant?: Variant) {
   message.value = null;
   fieldErrors.value = {};
   editingVariant.value = variant ?? null;
   variantForm.colorId = undefined;
-  variantForm.size = '';
+  variantForm.size = variant?.size ?? '';
+  sizeForAll.value = false;
   variantForm.priceGross = variant ? toInput(variant.priceGross) : '';
   variantForm.minimumStock = variant?.minimumStock ?? 0;
   variantForm.fiber = variant?.fiber ?? '';
@@ -188,7 +214,14 @@ async function saveVariant() {
     await $fetch(`/api/products/${id.value}`, {
       method: 'PATCH',
       body: editingVariant.value
-        ? { updatedVariants: [{ id: editingVariant.value.id, ...common }] }
+        ? {
+            updatedVariants: [
+              { id: editingVariant.value.id, size: normalizedSize.value, ...common },
+              ...(sizeChanged.value && sizeForAll.value
+                ? sameSizeVariants.value.map((v) => ({ id: v.id, size: normalizedSize.value }))
+                : []),
+            ],
+          }
         : { newVariants: [{ colorId: variantForm.colorId ?? null, size: variantForm.size || null, ...common }] },
     });
     variantDialog.value = false;
@@ -998,22 +1031,33 @@ async function pushShopify() {
                 <dd>{{ editingVariant.label }}</dd>
               </div>
             </dl>
-            <template v-else>
-              <UFormField label="Farbe" :error="fieldErrors.colorId" help="Optional.">
-                <USelectMenu
-                  v-model="variantForm.colorId"
-                  :items="colorOptions"
-                  value-key="value"
-                  placeholder="Ohne Farbe"
-                  class="w-full"
-                />
-              </UFormField>
-              <UFormField label="Größe" :error="fieldErrors.size" help="Optional. Zum Beispiel 45×45 oder M">
-                <UInput v-model="variantForm.size" class="w-full" />
-              </UFormField>
-              <p class="text-xs text-leinen-500">
-                Die SKU wird aus Kategorie, Produktnummer, Farbe und Größe gebildet
-                und ist danach fest.
+            <UFormField v-else label="Farbe" :error="fieldErrors.colorId" help="Optional. Danach nicht mehr änderbar.">
+              <USelectMenu
+                v-model="variantForm.colorId"
+                :items="colorOptions"
+                value-key="value"
+                placeholder="Ohne Farbe"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              label="Größe"
+              :error="fieldErrors.size"
+              help="Optional, steht in der SKU. Zum Beispiel 45×45 oder M"
+            >
+              <UInput v-model="variantForm.size" maxlength="30" class="w-full" />
+            </UFormField>
+            <template v-if="sizeChanged">
+              <UCheckbox
+                v-if="sameSizeVariants.length > 0"
+                v-model="sizeForAll"
+                :label="`Auch für ${sameSizeVariants.length} weitere ${sameSizeVariants.length === 1 ? 'Variante' : 'Varianten'} mit bisher ${editingVariant?.size ? `Größe ${editingVariant.size}` : 'keiner Größe'}`"
+              />
+              <p v-if="newSku" class="text-xs text-roswarning-700">
+                <template v-if="newSku !== editingVariant?.sku">
+                  Neue SKU: <span class="font-mono">{{ newSku }}</span>. Gedruckte Etiketten bitte erneuern;
+                </template>
+                Shopify übernimmt die Größe beim nächsten Übertragen.
               </p>
             </template>
             <!-- New variants get their price after the first receipt (G31). -->

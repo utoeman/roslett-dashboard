@@ -27,7 +27,7 @@ Tabellen- und Spaltennamen sind englisch (Code-Konvention), Erklärungen deutsch
 | E10 | **Gebühren** als eigene Tabelle je Verkauf; MVP pauschal aus dem Kanal (% auf Bestellsumme brutto inkl. Versand + fix), später exakt aus der Etsy-API | Einfacher Start, ohne Umbau erweiterbar |
 | E11 | **Versand je Bestellung**: Versanderlös (0 ab Grenzwert) und Porto (Standard je Kanal, überschreibbar); anteilig nach Warenwert auf Positionen | Versandkostenfrei ab Warenwert je Kanal |
 | E12 | **EU-Ausland**: Lieferland am Verkauf, MwSt-Satz je Position gespeichert (aus Lieferland + MwSt-Kategorie) | Netto-VK und Marge je Zielland korrekt |
-| E13 | **SKU automatisch erzeugt**, danach nie änderbar; in Etsy nachgetragen | Etsy-Varianten haben noch keine SKUs; stabile Zuordnung |
+| E13 | **SKU automatisch erzeugt**, ändert sich nur mit Kategorie (G37) oder Größe (G43); in Etsy nachgetragen | Etsy-Varianten haben noch keine SKUs; stabile Zuordnung |
 | E14 | Geld intern als **ganzzahlige Cent** (`packages/core`), gespeichert als `NUMERIC(14,4)`; Umrechnung nur an der Systemgrenze | Keine Fließkomma-Rundungsfehler |
 | E15 | SKU-Schema `ROS-{KAT}-{PRODNR}-{FARBE}-{GROESSE}`, z. B. `ROS-KIS-0012-SAN-4545` | Im Lager lesbar |
 | E16 | Monatsabschluss **manuell** per Button | Erst wenn alle Belege erfasst sind |
@@ -82,8 +82,8 @@ Start: SAN Sand, OLI Olive, NAT Natur, TER Terrakotta, STR Streifen, FEI Feige.
 |---|---|---|
 | product_id | → products | |
 | color_id | → colors, optional | |
-| size | text, optional | z. B. `45×45`; in der SKU nur Ziffern (`4545`) |
-| sku | text, eindeutig | automatisch erzeugt, nie änderbar (E13, E15) |
+| size | text, optional | z. B. `45×45`; in der SKU nur Ziffern (`4545`); änderbar, bildet die SKU neu (G43) |
+| sku | text, eindeutig | automatisch erzeugt, nicht von Hand änderbar (E13, E15) |
 | price_gross | Geld, optional | Abweichung vom Basis-VK |
 | minimum_stock | int | Nachbestell-Hinweis, Standard 0 |
 | fiber | text, optional | Faserzusammensetzung, z. B. „100 % Leinen“ (C5) |
@@ -93,7 +93,7 @@ Start: SAN Sand, OLI Olive, NAT Natur, TER Terrakotta, STR Streifen, FEI Feige.
 | archived_at, created_at | timestamp | Archivieren nur bei Bestand 0 |
 
 Eindeutig: `product_id + color_id + size`. Der Anzeigename wird aus Farbe und Größe gebildet.
-Faser, Herkunft und HS-Code bleiben änderbar; Farbe und Größe nicht (SKU).
+Größe, Faser, Herkunft und HS-Code bleiben änderbar; die Farbe nicht (SKU).
 
 **company_settings** – genau eine Zeile (`id = 1`, per CHECK erzwungen)
 | Spalte | Typ | Hinweis |

@@ -359,9 +359,13 @@ describe('createProductSchema', () => {
     expect(() => updateProductSchema.parse({ categoryId: 'keine-kennung' })).toThrow();
   });
 
-  it('kann Farbe/Größe beim Ändern nicht setzen', () => {
-    const v = updateVariantSchema.parse({ id: categoryId, size: 'XL', colorId: categoryId });
-    expect('size' in v || 'colorId' in v).toBe(false);
+  it('kann die Farbe beim Ändern nicht setzen', () => {
+    expect('colorId' in updateVariantSchema.parse({ id: categoryId, colorId: categoryId })).toBe(false);
+  });
+
+  it('nimmt eine neue Größe an der Variante, leer entfernt sie (G43)', () => {
+    expect(updateVariantSchema.parse({ id: categoryId, size: ' 43×43 ' }).size).toBe('43×43');
+    expect(updateVariantSchema.parse({ id: categoryId, size: '' }).size).toBeNull();
   });
 
   it('nimmt Pflege- und Sicherheitshinweise am Produkt', () => {

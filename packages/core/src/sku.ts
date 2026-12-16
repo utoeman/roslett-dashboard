@@ -1,7 +1,7 @@
 /**
  * SKU scheme `ROS-{CAT}-{NNNN}-{COLOR}-{SIZE}`, e.g. `ROS-KIS-0012-SAN-4545`.
- * Missing color or size segments are omitted. Only a new category changes an
- * existing SKU, and only its category segment (G37).
+ * Missing color or size segments are omitted. An existing SKU changes only with
+ * a new category (its category segment, G37) or a new size (G43).
  */
 
 export class SkuError extends Error {

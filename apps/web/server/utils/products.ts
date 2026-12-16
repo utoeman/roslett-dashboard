@@ -26,6 +26,16 @@ export async function loadProduct(db: Db, id: string, options: { includeArchived
   return product ? mapProduct(product) : undefined;
 }
 
+/** SKU from its parts; an unusable size becomes an error on the form field `path`. */
+export function variantSku(parts: Parameters<typeof buildSku>[0], path: string): string {
+  try {
+    return buildSku(parts);
+  } catch (error) {
+    if (error instanceof SkuError) throw badRequest(error.message, { [path]: error.message });
+    throw error;
+  }
+}
+
 /**
  * Validates colors and builds insertable rows with generated SKUs. `path` is
  * the request field ("variants" or "newVariants") for per-field errors.
@@ -55,15 +65,10 @@ export async function buildVariantRows(
       colorCode = color.code;
     }
 
-    let sku: string;
-    try {
-      sku = buildSku({ categoryCode, productNumber: product.number, colorCode, size: variant.size });
-    } catch (error) {
-      if (error instanceof SkuError) {
-        throw badRequest(error.message, { [`${path}.${index}.size`]: error.message });
-      }
-      throw error;
-    }
+    const sku = variantSku(
+      { categoryCode, productNumber: product.number, colorCode, size: variant.size },
+      `${path}.${index}.size`,
+    );
     if (seen.has(sku)) {
       throw badRequest('Diese Kombination aus Farbe und Größe kommt doppelt vor.', {
         [`${path}.${index}.size`]: 'Doppelt.',

@@ -186,6 +186,21 @@ describe('diffProductSet', () => {
     });
   });
 
+  it('zeigt eine neue Größe als Änderung derselben Variante (G43)', () => {
+    const build = (size: string, sku: string) =>
+      buildProductSet(
+        product({ variants: product().variants.slice(0, 1).map((v) => ({ ...v, size, sku, shopifyVariantId: 'gid://shopify/ProductVariant/1' })) }),
+        manufacturer,
+      ).input;
+    const diff = diffProductSet(build('43×43', 'ROS-KIS-0012-SAN-4343'), build('45×45', 'ROS-KIS-0012-SAN-4545'));
+    expect(diff.removedVariants).toEqual([]);
+    expect(diff.changes.map((c) => c.field)).toEqual([
+      'ROS-KIS-0012-SAN-4343 · SKU',
+      'Optionen',
+      'ROS-KIS-0012-SAN-4343 · Optionen',
+    ]);
+  });
+
   it('zeigt Gewicht und Kategorie im Vergleich', () => {
     const want = buildProductSet(product({ shopifyCategoryId: 'gid://shopify/TaxonomyCategory/hg-1' }), manufacturer).input;
     const { changes } = diffProductSet(want, { ...desired(), category: undefined });

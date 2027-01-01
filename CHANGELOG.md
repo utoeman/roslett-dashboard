@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.28.0 (2027-01-01)
+
+### Neu
+
+- withdrawal endpoint for the shop (#87)
+
 ## v0.27.0 (2026-12-16)
 
 ### Neu

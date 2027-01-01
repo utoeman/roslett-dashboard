@@ -50,4 +50,12 @@ describe('Widerruf: E-Mails', () => {
     expect(mail.text).toContain('Kissenbezug RIPPLE');
     expect(mail.text).toContain(receivedLabel(receivedAt, 'de'));
   });
+
+  it('zeigt dieselben Angaben gestaltet und maskiert HTML aus den Eingaben', () => {
+    const { html } = customerMail({ ...withdrawal, name: '<b>Erika</b>', items: 'A & "B"' }, receivedAt);
+    for (const part of ['alt="Roslett"', '#1001', '12. Januar 2027', '14:05:09', '&lt;b&gt;Erika&lt;/b&gt;', 'A &amp; &quot;B&quot;']) {
+      expect(html).toContain(part);
+    }
+    expect(html).not.toContain('<b>Erika');
+  });
 });

@@ -52,6 +52,8 @@ export default defineNuxtConfig({
     shopify: { shop: '', clientId: '', clientSecret: '' },
     // Shared with the Netlify scheduled functions, set via NUXT_CRON_SECRET.
     cronSecret: '',
+    // Mailbox for the withdrawal mails (G44), set via NUXT_MAIL_USER / NUXT_MAIL_PASSWORD (app password).
+    mail: { host: 'smtp.gmail.com', port: 465, user: '', password: '' },
     public: {},
   },
 

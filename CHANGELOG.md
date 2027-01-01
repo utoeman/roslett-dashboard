@@ -2,6 +2,12 @@
 
 Alle Releases des Roslett-Dashboards, neueste zuerst.
 
+## v0.28.1 (2027-01-01)
+
+### Neu
+
+- branded layout for withdrawal mails (#88)
+
 ## v0.28.0 (2027-01-01)
 
 ### Neu
